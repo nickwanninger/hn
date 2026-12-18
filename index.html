@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>HN</title>
+  <meta name="theme-color" content="#f6f6ef">
+  <script>
+    // Sets the theme before the first paint. "auto" follows the system setting.
+    (() => {
+      const media = matchMedia('(prefers-color-scheme: dark)');
+      const apply = () => {
+        const pref = localStorage.getItem('hn.theme') || 'auto';
+        const dark = pref === 'dark' || (pref === 'auto' && media.matches);
+        document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+        document.querySelector('meta[name="theme-color"]').content = dark ? '#000' : '#f6f6ef';
+      };
+      media.addEventListener('change', apply);
+      window.applyTheme = apply;
+      apply();
+    })();
+  </script>
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="HN">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <nav>
+      <a href="#/top" data-feed="top">top</a>
+      <a href="#/new" data-feed="new">new</a>
+      <a href="#/best" data-feed="best">best</a>
+      <a href="#/ask" data-feed="ask">ask</a>
+      <a href="#/show" data-feed="show">show</a>
+      <a href="#/jobs" data-feed="jobs">jobs</a>
+      <span class="spacer"></span>
+      <button id="theme" type="button"></button>
+      <a href="#/me" id="me">me</a>
+    </nav>
+  </header>
+  <main></main>
+  <script type="module" src="app.js"></script>
+</body>
+</html>
