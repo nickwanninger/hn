@@ -1,7 +1,7 @@
 // Network-first cache for the app shell. The app opens offline with the
 // last shell it fetched. API requests go to the network and are not cached.
 
-const CACHE = 'hn-shell-v4';
+const CACHE = 'hn-shell-v6';
 const SHELL = [
   './',
   './index.html',

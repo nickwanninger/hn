@@ -22,7 +22,7 @@ Open the deployed URL in Safari, tap Share, then "Add to Home Screen".
 
 ## Routes
 
-`#/top` `#/new` `#/best` `#/ask` `#/show` `#/jobs` `#/item/<id>` `#/user/<name>` `#/user/<name>/comments` `#/me`
+`#/top` `#/new` `#/best` `#/ask` `#/show` `#/jobs` `#/item/<id>` `#/user/<name>` `#/user/<name>/comments`
 
 Tap the active feed tab to reload it.
 

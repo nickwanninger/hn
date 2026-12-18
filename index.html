@@ -6,17 +6,14 @@
   <title>HN</title>
   <meta name="theme-color" content="#f6f6ef">
   <script>
-    // Sets the theme before the first paint. "auto" follows the system setting.
+    // Sets the theme before the first paint. The theme follows the system setting.
     (() => {
       const media = matchMedia('(prefers-color-scheme: dark)');
       const apply = () => {
-        const pref = localStorage.getItem('hn.theme') || 'auto';
-        const dark = pref === 'dark' || (pref === 'auto' && media.matches);
-        document.documentElement.dataset.theme = dark ? 'dark' : 'light';
-        document.querySelector('meta[name="theme-color"]').content = dark ? '#000' : '#f6f6ef';
+        document.documentElement.dataset.theme = media.matches ? 'dark' : 'light';
+        document.querySelector('meta[name="theme-color"]').content = media.matches ? '#000' : '#f6f6ef';
       };
       media.addEventListener('change', apply);
-      window.applyTheme = apply;
       apply();
     })();
   </script>
@@ -30,20 +27,17 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <header>
-    <nav>
-      <a href="#/top" data-feed="top">top</a>
-      <a href="#/new" data-feed="new">new</a>
-      <a href="#/best" data-feed="best">best</a>
-      <a href="#/ask" data-feed="ask">ask</a>
-      <a href="#/show" data-feed="show">show</a>
-      <a href="#/jobs" data-feed="jobs">jobs</a>
-      <span class="spacer"></span>
-      <button id="theme" type="button"></button>
-      <a href="#/me" id="me">me</a>
-    </nav>
-  </header>
   <main></main>
+  <!-- Icons: Lucide (ISC license), lucide-static v1.94.0, unchanged. -->
+  <nav class="dock">
+    <span class="pill" aria-hidden="true"></span>
+    <a href="#/top" data-feed="top" aria-label="top" title="top"><svg class="lucide lucide-flame" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3q1 4 4 6.5t3 5.5a1 1 0 0 1-14 0 5 5 0 0 1 1-3 1 1 0 0 0 5 0c0-2-1.5-3-1.5-5q0-2 2.5-4"/></svg></a>
+    <a href="#/new" data-feed="new" aria-label="new" title="new"><svg class="lucide lucide-clock" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg></a>
+    <a href="#/best" data-feed="best" aria-label="best" title="best"><svg class="lucide lucide-trophy" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 14.66V17a1 1 0 0 1-1 1 2 2 0 0 0-2 2v2"/><path d="M14 14.66V17a1 1 0 0 0 1 1 2 2 0 0 1 2 2v2"/><path d="M17.916 10H19.5A2.5 2.5 0 0 0 22 7.5V5a1 1 0 0 0-1-1h-3"/><path d="M4 22h16"/><path d="M6 9a6 6 0 0 0 12 0V3a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1z"/><path d="M6.084 10H4.5A2.5 2.5 0 0 1 2 7.5V5a1 1 0 0 1 1-1h3"/></svg></a>
+    <a href="#/ask" data-feed="ask" aria-label="ask" title="ask"><svg class="lucide lucide-message-circle-question-mark" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719"/><path d="M9 9.5a3 2.5 0 0 1 6 0c0 2-2 2-3 3.5"/><path d="M12 17h.01"/></svg></a>
+    <a href="#/show" data-feed="show" aria-label="show" title="show"><svg class="lucide lucide-presentation" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h20"/><path d="M21 3v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V3"/><path d="m7 21 5-5 5 5"/></svg></a>
+    <a href="#/jobs" data-feed="jobs" aria-label="jobs" title="jobs"><svg class="lucide lucide-briefcase" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 20V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/><rect width="20" height="14" x="2" y="6" rx="2"/></svg></a>
+  </nav>
   <script type="module" src="app.js"></script>
 </body>
 </html>

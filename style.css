@@ -5,16 +5,24 @@
   --line: #e2e2d8;
   --accent: #ff6600;
   --code-bg: #ecece4;
+  --glass: rgba(255, 255, 255, 0.5);
+  --glass-edge: rgba(255, 255, 255, 0.7);
+  --glass-highlight: rgba(255, 255, 255, 0.9);
+  --glass-active: rgba(255, 255, 255, 0.85);
   color-scheme: light;
 }
 
-/* The inline script in index.html sets data-theme. Dark is pure black for OLED screens. */
+/* The inline script in index.html sets data-theme from the system setting. Dark is pure black for OLED screens. */
 :root[data-theme="dark"] {
   --bg: #000;
   --fg: #d4d4d4;
   --muted: #7a7a7a;
   --line: #1f1f1f;
   --code-bg: #111;
+  --glass: rgba(44, 44, 46, 0.55);
+  --glass-edge: rgba(255, 255, 255, 0.12);
+  --glass-highlight: rgba(255, 255, 255, 0.18);
+  --glass-active: rgba(255, 255, 255, 0.12);
   color-scheme: dark;
 }
 
@@ -32,46 +40,72 @@ body {
 
 a { color: inherit; text-decoration: none; }
 
-header {
-  position: sticky;
-  top: 0;
-  z-index: 1;
-  background: var(--bg);
-  border-bottom: 1px solid var(--line);
-  padding-top: env(safe-area-inset-top);
-}
-
-nav {
-  display: flex;
-  gap: 4px;
-  max-width: 760px;
-  margin: 0 auto;
-  padding: 0 8px;
-}
-
-nav a {
-  padding: 12px 8px;
-  color: var(--muted);
-}
-
-nav a.active { color: var(--accent); }
-
-nav button {
-  padding: 12px 8px;
-  font: inherit;
-  color: var(--muted);
-  background: none;
-  border: 0;
-}
-nav .spacer { flex: 1; }
-
 main {
   max-width: 760px;
   margin: 0 auto;
-  padding: 8px 16px 48px;
+  /* Bottom padding keeps the last row clear of the dock. */
+  padding: calc(env(safe-area-inset-top) + 8px) 16px calc(env(safe-area-inset-bottom) + 96px);
 }
 
+/* Floating glass tab bar, bottom right, in thumb reach. */
+
+.dock {
+  position: fixed;
+  right: calc(env(safe-area-inset-right) + 16px);
+  bottom: calc(env(safe-area-inset-bottom) + 16px);
+  z-index: 1;
+  display: flex;
+  gap: 2px;
+  padding: 5px;
+  border-radius: 999px;
+  background: var(--glass);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  backdrop-filter: blur(24px) saturate(180%);
+  border: 1px solid var(--glass-edge);
+  box-shadow:
+    0 8px 32px rgba(0, 0, 0, 0.14),
+    inset 0 1px 0 var(--glass-highlight);
+}
+
+.dock a {
+  position: relative;
+  display: flex;
+  padding: 11px;
+  border-radius: 999px;
+  color: var(--fg);
+  opacity: 0.6;
+  transition: color 0.3s, opacity 0.3s;
+}
+
+.dock a.active {
+  color: var(--accent);
+  opacity: 1;
+}
+
+/* The highlight behind the active tab. app.js sets its translateX. */
+.dock .pill {
+  position: absolute;
+  top: 5px;
+  left: 0;
+  width: 44px;
+  height: 44px;
+  border-radius: 999px;
+  background: var(--glass-active);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+  transition: transform 0.45s cubic-bezier(0.34, 1.4, 0.5, 1), opacity 0.2s;
+}
+
+.dock .pill.hidden { opacity: 0; }
+
+.dock svg { width: 22px; height: 22px; }
+
 .status { color: var(--muted); padding: 24px 0; }
+
+.page-title {
+  font-size: 26px;
+  font-weight: 700;
+  margin: 8px 0 8px;
+}
 
 /* Story list */
 

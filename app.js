@@ -9,7 +9,6 @@ const ALGOLIA = 'https://hn.algolia.com/api/v1';
 const HN = 'https://news.ycombinator.com';
 const PAGE_SIZE = 30;
 const FEED_TTL_MS = 5 * 60 * 1000;
-const USER_KEY = 'hn.user';
 
 const FEEDS = {
   top: 'topstories',
@@ -18,6 +17,15 @@ const FEEDS = {
   ask: 'askstories',
   show: 'showstories',
   jobs: 'jobstories',
+};
+
+const FEED_TITLES = {
+  top: 'Top',
+  new: 'New',
+  best: 'Best',
+  ask: 'Ask HN',
+  show: 'Show HN',
+  jobs: 'Jobs',
 };
 
 const main = document.querySelector('main');
@@ -126,13 +134,9 @@ function storyTitle(s) {
   return `<a class="title" href="#/item/${s.id}">${esc(s.title)}</a>`;
 }
 
-// Lucide icons (ISC license), lucide-static v1.94.0.
-const ICON_ATTRS = 'viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"'
-  + ' stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"';
-const ICON_SHARE = `<svg ${ICON_ATTRS}><path d="M12 2v13"/><path d="m16 6-4-4-4 4"/>`
-  + `<path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/></svg>`;
-const ICON_OPEN = `<svg ${ICON_ATTRS}><path d="M15 3h6v6"/><path d="M10 14 21 3"/>`
-  + `<path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg>`;
+// Lucide icons (ISC license), lucide-static v1.94.0, unchanged.
+const ICON_SHARE = '<svg class="lucide lucide-share" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v13"/><path d="m16 6-4-4-4 4"/><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/></svg>';
+const ICON_OPEN = '<svg class="lucide lucide-external-link" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg>';
 
 // The story link, or the HN page for a story without a link.
 function storyUrl(s) {
@@ -172,10 +176,10 @@ async function showFeed(name, token) {
   const stale = !feed || Date.now() - feed.loadedAt > FEED_TTL_MS;
 
   if (stale) {
-    status('loading…');
+    main.innerHTML = pageTitle(name) + '<p class="status">loading…</p>';
     const ids = await getJSON(`${FB}/${FEEDS[name]}.json`);
     if (token !== navToken) return;
-    feed = { ids, items: [], scrollY: 0, loadedAt: Date.now() };
+    feed = { name, ids, items: [], scrollY: 0, loadedAt: Date.now() };
     feeds.set(name, feed);
     await loadPage(feed);
     if (token !== navToken) return;
@@ -192,10 +196,14 @@ async function loadPage(feed) {
   feed.items.push(...items);
 }
 
+function pageTitle(name) {
+  return `<h1 class="page-title">${FEED_TITLES[name]}</h1>`;
+}
+
 function renderFeed(feed) {
   const visible = feed.items.filter(s => s && !s.deleted && !s.dead);
   const hasMore = feed.items.length < feed.ids.length;
-  main.innerHTML = storyList(visible) + (hasMore ? '<button class="more">more</button>' : '');
+  main.innerHTML = pageTitle(feed.name) + storyList(visible) + (hasMore ? '<button class="more">more</button>' : '');
 
   const button = main.querySelector('button.more');
   if (!button) return;
@@ -278,14 +286,12 @@ async function showUser(name, tab, token) {
   if (!user) { status('user not found'); return; }
 
   const base = `#/user/${encodeURIComponent(name)}`;
-  const isMe = localStorage.getItem(USER_KEY) === name;
 
   let head = `<div class="user-head"><h1>${esc(user.id)}</h1>`
     + `<div class="meta">${user.karma} karma · joined ${ago(user.created)} ago</div>`;
   if (user.about) head += `<div class="text">${sanitize(user.about)}</div>`;
   head += `<div class="actions">`
     + `<a href="${HN}/user?id=${encodeURIComponent(name)}" target="_blank" rel="noopener">on HN</a>`
-    + (isMe ? `<a href="#/forget">forget me</a>` : '')
     + `</div>`;
   head += `<div class="tabs">`
     + `<a href="${base}" class="${tab === 'comments' ? '' : 'active'}">submissions</a>`
@@ -316,50 +322,28 @@ async function showUser(name, tab, token) {
   window.scrollTo(0, 0);
 }
 
-// The app keeps only a username on this device. It is not an HN session.
-function showMe() {
-  const saved = localStorage.getItem(USER_KEY);
-  if (saved) { location.replace(`#/user/${encodeURIComponent(saved)}`); return; }
+// ---------- dock ----------
 
-  main.innerHTML = `<div class="user-head"><h1>me</h1>`
-    + `<p>Type your HN username to see your profile here. `
-    + `To vote or comment, log in on HN.</p>`
-    + `<form id="me-form"><input name="user" autocapitalize="off" autocorrect="off" placeholder="username"> `
-    + `<button>save</button></form>`
-    + `<div class="actions"><a href="${HN}/login?goto=news" target="_blank" rel="noopener">log in on HN</a></div>`
-    + `</div>`;
+const dockLinks = [...document.querySelectorAll('.dock a[data-feed]')];
+const dockPill = document.querySelector('.dock .pill');
 
-  main.querySelector('#me-form').addEventListener('submit', e => {
-    e.preventDefault();
-    const name = new FormData(e.target).get('user').trim();
-    if (!name) return;
-    localStorage.setItem(USER_KEY, name);
-    updateMeLink();
-    location.hash = `#/user/${encodeURIComponent(name)}`;
-  });
+// Moves the pill behind the active tab. The pill slides with a CSS
+// transition. The first placement skips the transition.
+function updateDock(view) {
+  const active = dockLinks.find(a => a.dataset.feed === view);
+  for (const a of dockLinks) a.classList.toggle('active', a === active);
+  dockPill.classList.toggle('hidden', !active);
+  if (!active) return;
+
+  const first = !dockPill.dataset.placed;
+  if (first) dockPill.style.transition = 'none';
+  dockPill.style.transform = `translateX(${active.offsetLeft}px)`;
+  if (first) {
+    dockPill.getBoundingClientRect();
+    dockPill.style.transition = '';
+    dockPill.dataset.placed = '1';
+  }
 }
-
-function updateMeLink() {
-  document.getElementById('me').textContent = localStorage.getItem(USER_KEY) || 'me';
-}
-
-// ---------- theme ----------
-
-const THEME_KEY = 'hn.theme';
-const THEMES = ['auto', 'light', 'dark'];
-const themeButton = document.getElementById('theme');
-
-function updateThemeButton() {
-  themeButton.textContent = localStorage.getItem(THEME_KEY) || 'auto';
-}
-
-themeButton.addEventListener('click', () => {
-  const current = localStorage.getItem(THEME_KEY) || 'auto';
-  const next = THEMES[(THEMES.indexOf(current) + 1) % THEMES.length];
-  localStorage.setItem(THEME_KEY, next);
-  window.applyTheme();
-  updateThemeButton();
-});
 
 // ---------- router ----------
 
@@ -371,20 +355,13 @@ async function route() {
 
   const [view = 'top', arg, sub] = location.hash.replace(/^#\/?/, '').split('/');
 
-  for (const a of document.querySelectorAll('nav a[data-feed]')) {
-    a.classList.toggle('active', a.dataset.feed === view);
-  }
+  updateDock(view);
 
   try {
     if (view in FEEDS) await showFeed(view, token);
     else if (view === 'item' && /^\d+$/.test(arg)) await showItem(arg, token);
     else if (view === 'user' && arg) await showUser(decodeURIComponent(arg), sub, token);
-    else if (view === 'me') showMe();
-    else if (view === 'forget') {
-      localStorage.removeItem(USER_KEY);
-      updateMeLink();
-      location.replace('#/me');
-    } else location.replace('#/top');
+    else location.replace('#/top');
   } catch (err) {
     if (token === navToken) status(`error: ${err.message}`);
   }
@@ -392,7 +369,7 @@ async function route() {
 
 // A tap on the active feed tab reloads that feed.
 document.querySelector('nav').addEventListener('click', e => {
-  const name = e.target.dataset?.feed;
+  const name = e.target.closest('a[data-feed]')?.dataset.feed;
   if (name && location.hash === `#/${name}`) {
     feeds.delete(name);
     route();
@@ -401,8 +378,6 @@ document.querySelector('nav').addEventListener('click', e => {
 
 if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
 window.addEventListener('hashchange', route);
-updateMeLink();
-updateThemeButton();
 route();
 
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
